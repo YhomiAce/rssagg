@@ -41,9 +41,14 @@ func (apiCfg *apiConfig) handlerGetUserFeeds(w http.ResponseWriter, r *http.Requ
 		respondWithError(w, 400, fmt.Sprintf("Failed to fetch  feeds: %v",err))
 	}
 
-	feedsList := make([]Feed, 0)
-	for _, feed := range feeds {
-		feedsList = append(feedsList, databaseFeedToFeed(feed))
+	respondWithJSON(w, 200, databaseFeedsToFeeds(feeds))
+}
+
+func (apiCfg *apiConfig) handlerGetFeeds(w http.ResponseWriter, r *http.Request,) {
+	feeds, err := apiCfg.DB.GetFeeds(r.Context())
+	if err != nil {
+		respondWithError(w, 400, fmt.Sprintf("Failed to fetch  feeds: %v",err))
 	}
-	respondWithJSON(w, 200, feedsList)
+	
+	respondWithJSON(w, 200, databaseFeedsToFeeds(feeds))
 }
