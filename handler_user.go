@@ -40,3 +40,24 @@ func (apCfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request
 func (apiCfg *apiConfig) handlerGetUserByApiKey(w http.ResponseWriter, r *http.Request, user database.User) {
 	respondWithJSON(w, 200, databaseUserToUser(user))
 }
+
+func (apiCfg *apiConfig) handleListUsers(w http.ResponseWriter, r *http.Request) {
+	users, err := apiCfg.DB.ListAllUsers(r.Context())
+	if err != nil {
+		respondWithError(w, 400, fmt.Sprintf("Failed to Fetch Users: %v", err))
+		return
+	}
+	respondWithJSON(w, 200, databaseUsersToUsers(users))
+}
+
+
+func (apiCfg *apiConfig) handlerGetPostsForUser(w http.ResponseWriter, r *http.Request, user database.User) {
+	posts, err := apiCfg.DB.GetPostsForUser(r.Context(), database.GetPostsForUserParams{
+		UserID: user.ID,
+		Limit: 20,
+	})
+	if err != nil {
+		respondWithError(w, 400, fmt.Sprintf("Failed to fetch posts %v\n", err))
+	}
+	respondWithJSON(w, 200, databasePostsToPosts(posts))
+}

@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/YhomiAce/rssagg/internal/database"
 	"github.com/go-chi/chi/v5"
@@ -19,6 +20,11 @@ type apiConfig struct {
 }
 
 func main() {
+	// feed, err := urlToFeed("https://www.wagslane.dev/index.xml")
+	// if err != nil {
+	// 	log.Fatal(err)
+	// }
+	// fmt.Println(feed)
 	godotenv.Load(".env")
 	portString := os.Getenv("PORT")
 	if portString == "" {
@@ -40,6 +46,8 @@ func main() {
 		DB: queries,
 	}
 
+	go startScraping(queries, 10, time.Minute)
+
 	router := chi.NewRouter()
 
 	router.Use(cors.Handler(cors.Options{
@@ -58,10 +66,15 @@ func main() {
 	v1Router.Get("/health", handlerReadiness)
 	v1Router.Get("/err", handlerErr)
 	v1Router.Post("/users", apiCfg.handlerCreateUser)
+	v1Router.Get("/users/all", apiCfg.handleListUsers)
 	v1Router.Get("/users", apiCfg.middlewareAuth(apiCfg.handlerGetUserByApiKey))
 	v1Router.Post("/feeds", apiCfg.middlewareAuth(apiCfg.handlerCreateFeed))
 	v1Router.Get("/users/feeds", apiCfg.middlewareAuth(apiCfg.handlerGetUserFeeds))
 	v1Router.Get("/feeds", apiCfg.handlerGetFeeds)
+	v1Router.Post("/feeds/follow", apiCfg.middlewareAuth(apiCfg.handlerCreateFeedFollow))
+	v1Router.Get("/feeds/follow", apiCfg.middlewareAuth(apiCfg.handlerUserFollowedFeeds))
+	v1Router.Delete("/feeds/follow/{feed_follow_id}", apiCfg.middlewareAuth(apiCfg.handlerDeleteFollowedFeed))
+	v1Router.Get("/users/posts", apiCfg.middlewareAuth(apiCfg.handlerGetPostsForUser))
 
 	router.Mount("/v1", v1Router)
 

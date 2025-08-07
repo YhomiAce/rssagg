@@ -38,17 +38,17 @@ func (apiCfg *apiConfig) handlerCreateFeed(w http.ResponseWriter, r *http.Reques
 func (apiCfg *apiConfig) handlerGetUserFeeds(w http.ResponseWriter, r *http.Request, user database.User) {
 	feeds, err := apiCfg.DB.ListFeeds(r.Context(), user.ID)
 	if err != nil {
-		respondWithError(w, 400, fmt.Sprintf("Failed to fetch  feeds: %v",err))
+		respondWithError(w, 400, fmt.Sprintf("Failed to fetch  feeds: %v", err))
 	}
 
 	respondWithJSON(w, 200, databaseFeedsToFeeds(feeds))
 }
 
-func (apiCfg *apiConfig) handlerGetFeeds(w http.ResponseWriter, r *http.Request,) {
+func (apiCfg *apiConfig) handlerGetFeeds(w http.ResponseWriter, r *http.Request) {
 	feeds, err := apiCfg.DB.GetFeeds(r.Context())
 	if err != nil {
-		respondWithError(w, 400, fmt.Sprintf("Failed to fetch  feeds: %v",err))
+		respondWithError(w, 400, fmt.Sprintf("Failed to fetch  feeds: %v", err))
 	}
-	
+
 	respondWithJSON(w, 200, databaseFeedsToFeeds(feeds))
 }
